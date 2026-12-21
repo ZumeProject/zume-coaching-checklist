@@ -90,7 +90,6 @@ class Zume_Coaching_Checklist_Magic_Link extends DT_Magic_Url_Base {
             // console.log('insert footer_javascript')
 
             let jsObject = [<?php echo json_encode([
-                'map_key' => DT_Mapbox_API::get_key(),
                 'root' => esc_url_raw( rest_url() ),
                 'nonce' => wp_create_nonce( 'wp_rest' ),
                 'parts' => $this->parts,
@@ -102,7 +101,6 @@ class Zume_Coaching_Checklist_Magic_Link extends DT_Magic_Url_Base {
             jQuery(document).ready(function($){
                 // setup
                 window.makeRequest( "POST", jsObject.parts.type, { action: 'get', parts: jsObject.parts }, jsObject.parts.root + '/v1/' ).done(function(data){
-                    console.log(data)
                     jQuery.each(data, function(i,v){
                         if ( 'zume_coaching_checklist' === i.substr(0, 23) ) {
                             jQuery.each(v, function(ii,vv){
@@ -365,7 +363,9 @@ class Zume_Coaching_Checklist_Magic_Link extends DT_Magic_Url_Base {
                     dt_write_log( $p );
                     return [];
                 } else {
-                    return $p;
+                    return array_filter( $p, function ( $key ) {
+                        return strpos( $key, 'zume_coaching_checklist_' ) === 0;
+                    }, ARRAY_FILTER_USE_KEY );
                 }
             case 'update':
                 if ( isset( $params['field_key'] ) && !empty( $params['field_key'] ) && isset( $params['option_value'] ) && !empty( $params['option_value'] ) ){
