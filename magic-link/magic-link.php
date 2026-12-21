@@ -369,12 +369,21 @@ class Zume_Coaching_Checklist_Magic_Link extends DT_Magic_Url_Base {
                 }
             case 'update':
                 if ( isset( $params['field_key'] ) && !empty( $params['field_key'] ) && isset( $params['option_value'] ) && !empty( $params['option_value'] ) ){
+                    // Only the checklist fields and their H/O/S/T options may be written through the link.
+                    $post_fields = DT_Posts::get_post_field_settings( $this->post_type );
+                    if ( !is_string( $params['field_key'] ) || !is_string( $params['option_value'] )
+                        || ( $post_fields[$params['field_key']]['tile'] ?? '' ) !== 'zume_coaching_checklist'
+                        || !array_key_exists( $params['option_value'], zume_coaching_checklist_options() ) ) {
+                        return new WP_Error( __METHOD__, 'Invalid field', [ 'status' => 400 ] );
+                    }
+                    $turn_off = filter_var( $params['turn_off'] ?? false, FILTER_VALIDATE_BOOLEAN );
+
                     $fields = [
                         $params['field_key'] => [
                             'values' => [
                                 [
                                     'value' => $params['option_value'],
-                                    'delete' => $params['turn_off']
+                                    'delete' => $turn_off
                                 ]
                             ]
                         ],
@@ -385,7 +394,7 @@ class Zume_Coaching_Checklist_Magic_Link extends DT_Magic_Url_Base {
                         return $update;
                     }
 
-                    if ( $params['turn_off'] ) {
+                    if ( $turn_off ) {
                         return 'off';
                     } else {
                         return 'on';
